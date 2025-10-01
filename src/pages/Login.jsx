@@ -1,15 +1,51 @@
-import React from 'react'
-import Input from '../component/Input';
+import React, { useState } from "react";
+import Input from "../component/Input";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 
 /**
- * 
- * @returns 
+ * Type definition untuk data form login
+ * @typedef {Object} LoginFormData
+ * @property {string} email - Email user
+ * @property {string} password - Password user
  */
 
+const schema = yup.object().shape({
+  email: yup.string().email("Format email salah").required("Email wajib diisi"),
+  password: yup
+    .string()
+    .min(8, "Password minimal 8 karakter")
+    .required("Password wajib diisi"),
+});
+
 const Login = () => {
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(schema),
+  });
+
+  const [loginError, setLoginError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const submitData = ({ email, password }) => {
+    if (email === "yoga@gmail.com" && password === "12345678") {
+      setLoginError("");
+      setSuccess("Login berhasil");
+      reset();
+    } else {
+      setSuccess("");
+      setLoginError("Email atau password salah bang");
+    }
+  };
+
   return (
     <main className="h-screen flex justify-center items-center">
-      <section className="w-[400px] h-[400px] bg-white rounded-xl shadow-xl p-5">
+      <section className="w-[400px] h-[450px] bg-white rounded-xl shadow-xl p-5">
         <div>
           <h1 className="text-3xl font-medium">Welcome Back</h1>
           <h3 className="text-xl text-gray-500">
@@ -17,7 +53,22 @@ const Login = () => {
           </h3>
         </div>
         <div className="mt-4">
-          <form className="flex flex-col gap-3">
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={handleSubmit(submitData)}
+          >
+            <div className="w-full">
+              {loginError && (
+                <p className="text-red-800 mt-3 w-full py-2 px-1 bg-red-400 text-center rounded">
+                  {loginError}
+                </p>
+              )}
+              {success && (
+                <p className="text-green-800 mt-3 w-full py-3 px-3 bg-green-400 rounded text-center">
+                  {success}
+                </p>
+              )}
+            </div>
             <div className="py-2">
               <label
                 htmlFor="email"
@@ -28,27 +79,38 @@ const Login = () => {
               <Input
                 type="email"
                 id="email"
-                name="email"
+                {...register("email")}
                 placeholder="Please enter your email"
-                autocomplete="off"
+                autoComplete="off"
               />
+              {errors.email && (
+                <p className="text-red-500 text-sm">{errors.email.message}</p>
+              )}
             </div>
-            <div className="">
+            <div>
               <label
                 htmlFor="password"
                 className="font-bold text-lg cursor-pointer"
               >
-                Email
+                Password
               </label>
               <Input
                 type="password"
                 id="password"
-                name="pasword"
+                {...register("password")}
                 placeholder="Password"
               />
+              {errors.password && (
+                <p className="text-red-500 text-sm">
+                  {errors.password.message}
+                </p>
+              )}
             </div>
             <div>
-              <button type='submit' className="mt-5 w-full bg-black text-white py-3 px-4 rounded-xl cursor-pointer">
+              <button
+                type="submit"
+                className="mt-5 w-full bg-black text-white py-3 px-4 rounded-xl cursor-pointer"
+              >
                 Login
               </button>
             </div>
@@ -57,6 +119,6 @@ const Login = () => {
       </section>
     </main>
   );
-}
+};
 
-export default Login
+export default Login;
